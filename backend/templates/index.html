@@ -1,0 +1,161 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#f5f7fb">
+  <title>Vitalis | Health Monitoring</title>
+  <link rel="stylesheet" href="{{ url_for('static', filename='health.css') }}">
+  <script src="{{ url_for('static', filename='health.js') }}" defer></script>
+</head>
+<body>
+  <div class="page-glow page-glow-one"></div>
+  <div class="page-glow page-glow-two"></div>
+  <header class="topbar">
+    <a class="brand" href="/" aria-label="Vitalis home">
+      <span class="brand-mark">V</span>
+      <span>vitalis<span class="brand-dot">.</span></span>
+    </a>
+    <p class="topbar-caption">Your health, in perspective</p>
+    <button id="themeToggle" class="theme-toggle" type="button" aria-label="Switch to dark mode" aria-pressed="false">
+      <span id="themeIcon" aria-hidden="true">☾</span>
+      <span id="themeLabel" class="theme-label">Dark mode</span>
+    </button>
+    <div id="accountArea" class="account-area" hidden>
+      <span id="accountName" class="account-name"></span>
+      <button id="logoutButton" class="button button-quiet" type="button">Sign out</button>
+    </div>
+  </header>
+
+  <main class="main-wrap">
+    <div id="notice" class="notice" role="status" aria-live="polite" hidden></div>
+
+    <section id="authView" class="auth-layout">
+      <div class="intro-panel">
+        <span class="eyebrow"><span class="status-dot"></span> A clearer view of your wellbeing</span>
+        <h1>Small readings.<br><span>Meaningful patterns.</span></h1>
+        <p>Keep your health measurements together, notice changes over time, and bring a clearer record to your next appointment.</p>
+        <div class="intro-note">
+          <span class="note-icon">✳</span>
+          <span>For personal tracking and discussion with a healthcare professional. Not a medical diagnosis.</span>
+        </div>
+      </div>
+
+      <div class="auth-card">
+        <div class="auth-heading">
+          <span class="eyebrow">WELCOME TO VITALIS</span>
+          <h2 id="authTitle">Good to see you</h2>
+          <p id="authSubtitle">Sign in to continue to your health dashboard.</p>
+        </div>
+        <form id="loginForm" class="form-stack">
+          <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Password<input name="password" type="password" autocomplete="current-password" required placeholder="Your password"></label>
+          <button class="button button-primary button-wide" type="submit">Sign in <span aria-hidden="true">→</span></button>
+        </form>
+        <form id="registerForm" class="form-stack" hidden>
+          <label>Full name<input name="full_name" autocomplete="name" minlength="2" maxlength="100" required placeholder="Your name"></label>
+          <label>Email address<input name="email" type="email" autocomplete="email" required placeholder="you@example.com"></label>
+          <label>Phone number<input name="phone" type="tel" autocomplete="tel" required placeholder="+254712345678"></label>
+          <div class="form-row">
+            <label>Date of birth<input name="date_of_birth" type="date" required></label>
+            <label>Gender
+              <select name="gender">
+                <option value="">Prefer not to say</option>
+                <option value="male">Male</option>
+                <option value="female">Female</option>
+                <option value="other">Other</option>
+              </select>
+            </label>
+          </div>
+          <label>Password<input name="password" type="password" autocomplete="new-password" minlength="8" maxlength="64" required placeholder="At least 8 characters, with a letter and number"></label>
+          <label>Confirm password<input name="confirm_password" type="password" autocomplete="new-password" required placeholder="Enter your password again"></label>
+          <button class="button button-primary button-wide" type="submit">Create account <span aria-hidden="true">→</span></button>
+        </form>
+        <p class="auth-switch"><span id="authSwitchText">New to Vitalis?</span> <button id="authSwitchButton" type="button">Create an account</button></p>
+      </div>
+    </section>
+
+    <section id="appView" class="app-layout" hidden>
+      <aside class="sidebar">
+        <div class="sidebar-label">WORKSPACE</div>
+        <nav class="side-nav" aria-label="Main navigation">
+          <button class="nav-link active" type="button" data-view="overview"><span class="nav-icon">⌂</span> Overview</button>
+          <button class="nav-link" type="button" data-view="readings"><span class="nav-icon">＋</span> Add a reading</button>
+          <button class="nav-link" type="button" data-view="history"><span class="nav-icon">◷</span> History & reports</button>
+          <button class="nav-link" type="button" data-view="alerts"><span class="nav-icon">♧</span> Notifications <span id="navUnread" class="nav-count" hidden>0</span></button>
+        </nav>
+        <div class="sidebar-disclaimer">
+          <span class="disclaimer-mark">i</span>
+          <p>Measurements are informational and do not replace professional medical advice.</p>
+        </div>
+      </aside>
+
+      <div class="content-area">
+        <section id="view-overview" class="content-view">
+          <div class="page-heading">
+            <div><span class="eyebrow">YOUR HEALTH SNAPSHOT</span><h1 id="welcomeHeading">Overview</h1><p>A calm, simple view of your recent measurements.</p></div>
+            <button class="button button-primary" type="button" data-go="readings">＋ Add reading</button>
+          </div>
+          <div class="summary-grid">
+            <article class="summary-card summary-primary"><div class="summary-top"><span>Total measurements</span><span class="summary-icon">⌁</span></div><strong id="totalMeasurements">—</strong><small>Across all categories</small></article>
+            <article class="summary-card"><div class="summary-top"><span>Unread notifications</span><span class="summary-icon summary-icon-warm">♧</span></div><strong id="unreadCount">—</strong><small>Alerts to review</small></article>
+            <article class="summary-card"><div class="summary-top"><span>Tracked categories</span><span class="summary-icon summary-icon-green">◉</span></div><strong id="trackedCategories">—</strong><small>With at least one reading</small></article>
+          </div>
+          <div class="section-heading"><div><span class="eyebrow">LATEST READINGS</span><h2>Recent measurements</h2></div><button class="text-button" type="button" data-go="history">View history <span aria-hidden="true">→</span></button></div>
+          <div id="latestGrid" class="latest-grid"></div>
+          <div class="panel activity-panel">
+            <div class="panel-heading"><div><span class="eyebrow">ACTIVITY</span><h2>Recently recorded</h2></div><span class="soft-label">Latest 10</span></div>
+            <div class="table-wrap"><table><thead><tr><th>Measurement</th><th>Value</th><th>Source</th><th>Date</th></tr></thead><tbody id="recentRows"></tbody></table></div>
+            <p id="recentEmpty" class="empty-state" hidden>No readings yet. Add your first measurement to get started.</p>
+          </div>
+        </section>
+
+        <section id="view-readings" class="content-view" hidden>
+          <div class="page-heading"><div><span class="eyebrow">KEEP A RECORD</span><h1>Add a reading</h1><p>Enter a measurement you took manually or received from a device.</p></div></div>
+          <div class="panel form-panel">
+            <form id="measurementForm" class="measurement-form">
+              <label>Measurement category
+                <select id="measurementCategory" name="category">
+                  <option value="heart-rate">Heart rate</option>
+                  <option value="blood-pressure">Blood pressure</option>
+                  <option value="temperature">Body temperature</option>
+                  <option value="oxygen">Blood oxygen (SpO₂)</option>
+                  <option value="glucose">Blood glucose</option>
+                </select>
+              </label>
+              <div id="measurementFields" class="form-row measurement-fields"></div>
+              <div class="form-row">
+                <label>Reading source
+                  <select id="readingSource" name="source"><option value="manual">Manual entry</option><option value="device">Device</option></select>
+                </label>
+                <label id="deviceNameField" hidden>Device name<input name="device_name" maxlength="100" placeholder="e.g. Home monitor"></label>
+              </div>
+              <div class="form-actions"><p>Use the units shown on your measuring device.</p><button class="button button-primary" type="submit">Save measurement <span aria-hidden="true">→</span></button></div>
+            </form>
+          </div>
+          <p class="inline-disclaimer">Your readings are stored with your account and are only visible to you.</p>
+        </section>
+
+        <section id="view-history" class="content-view" hidden>
+          <div class="page-heading"><div><span class="eyebrow">YOUR RECORD</span><h1>History & reports</h1><p>Review and export your recorded measurements.</p></div></div>
+          <div class="panel history-panel">
+            <div class="panel-heading history-heading"><div><h2>All measurements</h2><span id="historyCount" class="soft-label"></span></div>
+              <div class="export-actions"><button class="button button-secondary" type="button" data-export="csv">Download CSV</button><button class="button button-secondary" type="button" data-export="pdf">Download PDF</button></div>
+            </div>
+            <div class="table-wrap"><table><thead><tr><th>Measurement</th><th>Value</th><th>Source</th><th>Date</th></tr></thead><tbody id="historyRows"></tbody></table></div>
+            <p id="historyEmpty" class="empty-state" hidden>No measurements match this view.</p>
+          </div>
+        </section>
+
+        <section id="view-alerts" class="content-view" hidden>
+          <div class="page-heading"><div><span class="eyebrow">STAY INFORMED</span><h1>Notifications</h1><p>Alerts generated from your configured measurement thresholds.</p></div><button id="markAllReadButton" class="button button-secondary" type="button">Mark all as read</button></div>
+          <div id="notificationList" class="notification-list"></div>
+          <p id="notificationsEmpty" class="empty-state panel" hidden>You’re all caught up. New alerts will appear here.</p>
+          <p class="inline-disclaimer">Notifications are informational only and are not medical diagnoses.</p>
+        </section>
+      </div>
+    </section>
+  </main>
+  <footer class="footer"><span>VITALIS HEALTH MONITOR</span><span>Private by design · Informational, not diagnostic</span></footer>
+</body>
+</html>
