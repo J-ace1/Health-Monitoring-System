@@ -1,13 +1,10 @@
-<<<<<<< HEAD
 venv/
 .venv/
 __pycache__/
 *.pyc
 .env
 .vscode/
-=======
 __pycache__/
 *.py[cod]
 health_monitor.sqlite3
 health_monitor.sqlite3-*
->>>>>>> 58d8e197a5d68179d2da290a234de5cf8d6055df
